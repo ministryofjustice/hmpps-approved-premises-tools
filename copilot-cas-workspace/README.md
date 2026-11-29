@@ -4,7 +4,7 @@ The CAS services are split across several repositories (the API, four CAS UIs an
 
 * [AGENTS.md](AGENTS.md) – shared instructions for AI agents: repository map, how the UIs call the API, and conventions. Most agents (Copilot, Codex, Cursor and others) read `AGENTS.md` from the folder they are started in.
 * [repos.txt](repos.txt) – the repositories that make up the workspace
-* [setup.sh](setup.sh) – clones any missing repositories into the workspace folder and symlinks `AGENTS.md` and `update-repos.sh` into it
+* [setup.sh](setup.sh) – clones any missing repositories into the workspace folder and symlinks `AGENTS.md` (also as `.github/copilot-instructions.md`, for Copilot Chat in IntelliJ) and `update-repos.sh` into it
 * [update-repos.sh](update-repos.sh) – stashes local changes in every repository in the workspace and switches each back to an up-to-date `main`
 
 ## Usage
@@ -17,6 +17,8 @@ This creates a plain folder (not a git repository) like:
 
 ```
 ~/dev/cas/
+├── .github/
+│   └── copilot-instructions.md -> <path-to-ap-tools>/copilot-cas-workspace/AGENTS.md
 ├── AGENTS.md -> <path-to-ap-tools>/copilot-cas-workspace/AGENTS.md
 ├── update-repos.sh -> <path-to-ap-tools>/copilot-cas-workspace/update-repos.sh
 ├── hmpps-approved-premises-api/
@@ -27,7 +29,7 @@ This creates a plain folder (not a git repository) like:
 Options:
 
 * `--ssh` – clone using SSH instead of HTTPS
-* `--force` – replace existing `AGENTS.md` / `update-repos.sh` files in the workspace with symlinks
+* `--force` – replace existing files at those paths in the workspace with symlinks
 
 Existing clones are left untouched, so it is safe to point the script at a folder you already use. Re-run it at any time to pick up repositories newly added to `repos.txt`, or to fix the symlinks if you move ap-tools.
 
@@ -46,15 +48,13 @@ Open the whole workspace as a single IntelliJ project so you can browse and edit
 3. **Gradle (Kotlin) projects** – for `hmpps-approved-premises-api` and `hmpps-single-accommodation-service-api`, accept the "Gradle build scripts found" prompt, or right-click the project's `build.gradle.kts` and choose **Link Gradle Project**. Set the JDK as described in each project's README.
 4. **Node (UI) projects** – run `npm ci` in each UI you work on. Set the Node interpreter in **Settings > Languages & Frameworks > Node.js** if IntelliJ doesn't pick it up.
 
-### Copilot alongside IntelliJ
+### Copilot Chat in IntelliJ
 
-Run Copilot CLI from IntelliJ's built-in terminal, which opens in the workspace folder, so Copilot reads the shared `AGENTS.md` and can work across all repositories while you review changes in the editor:
+Copilot Chat in JetBrains IDEs does not read `AGENTS.md`. It reads the project's `.github/copilot-instructions.md` (see [GitHub's custom instructions support table](https://docs.github.com/en/copilot/reference/custom-instructions-support)), so `setup.sh` links that path in the workspace to the same shared `AGENTS.md`. With the workspace open as your project, Copilot Chat picks up the shared instructions and can work across all repositories.
 
-```bash
-copilot
-```
+To check the instructions are being used, expand the **References** list on a Copilot Chat response: `.github/copilot-instructions.md` should be listed. You can also see and manage them under **Settings > Tools > GitHub Copilot > Customizations**.
 
-Copilot Chat in the IntelliJ plugin does **not** read `AGENTS.md`. It uses each repository's own `.github/copilot-instructions.md` (see [GitHub's custom instructions support table](https://docs.github.com/en/copilot/reference/custom-instructions-support)). Use Copilot CLI for cross-repository work.
+Copilot CLI also works well from IntelliJ's built-in terminal (it opens in the workspace folder) – run `copilot`. It reads both files but ignores the duplicate.
 
 ## Updating all repositories
 
@@ -72,4 +72,4 @@ Repositories with a rebase or merge in progress, or with local commits on `main`
 
 ## Updating the instructions and scripts
 
-`AGENTS.md` and `update-repos.sh` are mastered in this repository. Because the workspace copies are symlinks, pulling ap-tools (`ap-tools start` does this automatically on `main` when `AP_TOOLS_DIR` is set) picks up the latest version. To suggest changes, edit the files here and raise a PR as normal.
+`AGENTS.md` and `update-repos.sh` are mastered in this repository. Because the workspace copies (including `.github/copilot-instructions.md`) are symlinks, pulling ap-tools (`ap-tools start` does this automatically on `main` when `AP_TOOLS_DIR` is set) picks up the latest version. To suggest changes, edit the files here and raise a PR as normal.
