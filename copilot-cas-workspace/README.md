@@ -1,6 +1,6 @@
 # Copilot CAS workspace
 
-The CAS services are split across several repositories (the API, four CAS UIs and the SAS API and UI). This folder provides a quick way to clone them all into a single workspace folder, which is handy for day-to-day development and for AI coding agents (such as GitHub Copilot) that work best when they can see every repository at once.
+The CAS services are split across several repositories (the API, four CAS UIs, the SAS API and UI, and ap-tools itself). This folder provides a quick way to clone them all into a single workspace folder, which is handy for day-to-day development and for AI coding agents (such as GitHub Copilot) that work best when they can see every repository at once.
 
 * [AGENTS.md](AGENTS.md) – shared instructions for AI agents: repository map, how the UIs call the API, and conventions. Most agents (Copilot, Codex, Cursor and others) read `AGENTS.md` from the folder they are started in.
 * [repos.txt](repos.txt) – the repositories that make up the workspace
@@ -32,6 +32,8 @@ Options:
 * `--force` – replace existing files at those paths in the workspace with symlinks
 
 Existing clones are left untouched, so it is safe to point the script at a folder you already use. Re-run it at any time to pick up repositories newly added to `repos.txt`, or to fix the symlinks if you move ap-tools.
+
+The workspace includes ap-tools itself, and the symlinks point at whichever copy of ap-tools you ran `setup.sh` from. To keep a single copy, either run the script from an ap-tools clone that is already in the workspace, or re-run it from the workspace's copy with `--force` (the script reminds you if needed).
 
 To work across all repositories with Copilot CLI, start it from the workspace folder:
 

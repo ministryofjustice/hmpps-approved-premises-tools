@@ -1,6 +1,7 @@
 # Repositories cloned by `copilot-cas-workspace/setup.sh`, all under github.com/ministryofjustice.
 # One per line. Blank lines and lines starting with # are ignored.
 hmpps-approved-premises-api
+hmpps-approved-premises-tools
 hmpps-approved-premises-ui
 hmpps-community-accommodation-tier-2-ui
 hmpps-community-accommodation-tier-2-bail-ui

@@ -86,6 +86,13 @@ while IFS= read -r repo || [ -n "$repo" ]; do
   fi
 done < "$SCRIPT_DIR/repos.txt"
 
+workspace_copy="$WORKSPACE_DIR/hmpps-approved-premises-tools/copilot-cas-workspace"
+if [ -d "$workspace_copy" ] && [ "$(cd "$workspace_copy" && pwd)" != "$SCRIPT_DIR" ]; then
+  echo ""
+  echo "Note: the workspace contains its own copy of ap-tools, but these links point at $SCRIPT_DIR."
+  echo "To use a single copy, re-run: $workspace_copy/setup.sh $WORKSPACE_DIR --force"
+fi
+
 link_into_workspace() {
   local name="$1"
   local dest_name="${2:-$1}"
