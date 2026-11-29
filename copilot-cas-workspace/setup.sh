@@ -5,7 +5,7 @@
 #  * symlinks AGENTS.md and update-repos.sh into it, pointing at this copy of
 #    ap-tools, so pulling ap-tools picks up the latest versions
 #
-# Usage: workspace-setup/setup.sh <workspace-dir> [--ssh] [--force]
+# Usage: copilot-cas-workspace/setup.sh <workspace-dir> [--ssh] [--force]
 
 set -euo pipefail
 

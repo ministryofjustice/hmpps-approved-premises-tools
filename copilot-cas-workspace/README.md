@@ -1,4 +1,4 @@
-# Workspace setup
+# Copilot CAS workspace
 
 The CAS services are split across several repositories (the API, four CAS UIs and the SAS API and UI). This folder provides a quick way to clone them all into a single workspace folder, which is handy for day-to-day development and for AI coding agents (such as GitHub Copilot) that work best when they can see every repository at once.
 
@@ -10,15 +10,15 @@ The CAS services are split across several repositories (the API, four CAS UIs an
 ## Usage
 
 ```bash
-./workspace-setup/setup.sh ~/dev/cas
+./copilot-cas-workspace/setup.sh ~/dev/cas
 ```
 
 This creates a plain folder (not a git repository) like:
 
 ```
 ~/dev/cas/
-├── AGENTS.md -> <path-to-ap-tools>/workspace-setup/AGENTS.md
-├── update-repos.sh -> <path-to-ap-tools>/workspace-setup/update-repos.sh
+├── AGENTS.md -> <path-to-ap-tools>/copilot-cas-workspace/AGENTS.md
+├── update-repos.sh -> <path-to-ap-tools>/copilot-cas-workspace/update-repos.sh
 ├── hmpps-approved-premises-api/
 ├── hmpps-approved-premises-ui/
 └── ...

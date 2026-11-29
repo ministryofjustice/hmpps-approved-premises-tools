@@ -6,7 +6,7 @@
 #  * fast-forwards it to the latest version from origin
 #
 # Run via the symlink in your workspace (./update-repos.sh), or pass the
-# workspace folder explicitly: workspace-setup/update-repos.sh <workspace-dir>
+# workspace folder explicitly: copilot-cas-workspace/update-repos.sh <workspace-dir>
 
 set -uo pipefail
 
@@ -33,7 +33,7 @@ WORKSPACE_DIR="${1:-$(dirname "$0")}"
 WORKSPACE_DIR="$(cd "$WORKSPACE_DIR" && pwd)"
 
 if [ -z "${1:-}" ] && [ -f "$WORKSPACE_DIR/setup.sh" ] && [ -f "$WORKSPACE_DIR/repos.txt" ]; then
-  echo "This looks like the ap-tools workspace-setup folder, not a workspace."
+  echo "This looks like the ap-tools copilot-cas-workspace folder, not a workspace."
   echo "Run the symlinked copy in your workspace, or pass the workspace folder as an argument."
   exit 1
 fi
