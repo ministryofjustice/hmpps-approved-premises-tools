@@ -37,6 +37,25 @@ To work across all repositories with Copilot CLI, start it from the workspace fo
 cd ~/dev/cas && copilot
 ```
 
+## Using the workspace in IntelliJ
+
+Open the whole workspace as a single IntelliJ project so you can browse and edit every repository side by side:
+
+1. **File > Open** and select the workspace folder (e.g. `~/dev/cas`), or run `idea ~/dev/cas` if you have the command-line launcher. IntelliJ creates a `.idea` folder in the workspace; as the workspace is not a git repository, this is never committed.
+2. **Git** – IntelliJ detects each repository as a separate VCS root. If you see an "Unregistered VCS roots detected" notification, click **Add roots** (or use **Settings > Version Control > Directory Mappings**). The Git branch widget then shows and switches branches per repository.
+3. **Gradle (Kotlin) projects** – for `hmpps-approved-premises-api` and `hmpps-single-accommodation-service-api`, accept the "Gradle build scripts found" prompt, or right-click the project's `build.gradle.kts` and choose **Link Gradle Project**. Set the JDK as described in each project's README.
+4. **Node (UI) projects** – run `npm ci` in each UI you work on. Set the Node interpreter in **Settings > Languages & Frameworks > Node.js** if IntelliJ doesn't pick it up.
+
+### Copilot alongside IntelliJ
+
+Run Copilot CLI from IntelliJ's built-in terminal, which opens in the workspace folder, so Copilot reads the shared `AGENTS.md` and can work across all repositories while you review changes in the editor:
+
+```bash
+copilot
+```
+
+Copilot Chat in the IntelliJ plugin does **not** read `AGENTS.md`. It uses each repository's own `.github/copilot-instructions.md` (see [GitHub's custom instructions support table](https://docs.github.com/en/copilot/reference/custom-instructions-support)). Use Copilot CLI for cross-repository work.
+
 ## Updating all repositories
 
 ```bash
