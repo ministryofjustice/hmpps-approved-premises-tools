@@ -10,13 +10,13 @@ The CAS services are split across several repositories (the API, four CAS UIs, t
 ## Usage
 
 ```bash
-./copilot-cas-workspace/setup.sh ~/dev/cas
+./copilot-cas-workspace/setup.sh ~/dev/copilot-cas-workspace
 ```
 
 This creates a plain folder (not a git repository) like:
 
 ```
-~/dev/cas/
+~/dev/copilot-cas-workspace/
 ├── .github/
 │   └── copilot-instructions.md -> <path-to-ap-tools>/copilot-cas-workspace/copilot-instructions.md
 ├── update-repos.sh -> <path-to-ap-tools>/copilot-cas-workspace/update-repos.sh
@@ -38,14 +38,14 @@ Existing clones are left untouched, so it is safe to point the script at a folde
 To work across all repositories with Copilot CLI, start it from the workspace folder:
 
 ```bash
-cd ~/dev/cas && copilot
+cd ~/dev/copilot-cas-workspace && copilot
 ```
 
 ## Using the workspace in IntelliJ
 
 Open the whole workspace as a single IntelliJ project so you can browse and edit every repository side by side:
 
-1. **File > Open** and select the workspace folder (e.g. `~/dev/cas`), or run `idea ~/dev/cas` if you have the command-line launcher. IntelliJ creates a `.idea` folder in the workspace; as the workspace is not a git repository, this is never committed.
+1. **File > Open** and select the workspace folder (e.g. `~/dev/copilot-cas-workspace`), or run `idea ~/dev/copilot-cas-workspace` if you have the command-line launcher. IntelliJ creates a `.idea` folder in the workspace; as the workspace is not a git repository, this is never committed.
 2. **Git** – IntelliJ detects each repository as a separate VCS root. If you see an "Unregistered VCS roots detected" notification, click **Add roots** (or use **Settings > Version Control > Directory Mappings**). The Git branch widget then shows and switches branches per repository.
 3. **Gradle (Kotlin) projects** – for `hmpps-approved-premises-api` and `hmpps-single-accommodation-service-api`, accept the "Gradle build scripts found" prompt, or right-click the project's `build.gradle.kts` and choose **Link Gradle Project**. Set the JDK as described in each project's README.
 4. **Node (UI) projects** – run `npm ci` in each UI you work on. Set the Node interpreter in **Settings > Languages & Frameworks > Node.js** if IntelliJ doesn't pick it up.
@@ -61,7 +61,7 @@ Copilot CLI also works well from IntelliJ's built-in terminal (it opens in the w
 ## Updating all repositories
 
 ```bash
-~/dev/cas/update-repos.sh
+~/dev/copilot-cas-workspace/update-repos.sh
 ```
 
 For every git repository in the workspace this:
