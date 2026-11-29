@@ -76,6 +76,12 @@ If you'd rather define the answers as part of the command, use the `ap-tools ser
 ap-tools server stop --clear-databases
 ```
 
+To clone all CAS repositories into one workspace and set it up for GitHub Copilot (or other AI agents), see [copilot-workspace](copilot-workspace/README.md)
+
+```bash
+ap-tools workspace setup
+```
+
 ## Accessing the User Interface
 
 Once ap-tools has started and the [tilt console](http://localhost:10350) is all green, you can access the user interface on http://localhost:3000
