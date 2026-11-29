@@ -90,7 +90,7 @@ link_into_workspace() {
   local dest="$WORKSPACE_DIR/$name"
   if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
     echo "==> $name already linked"
-  elif [ -e "$dest" ] && [ "$FORCE" != true ]; then
+  elif { [ -e "$dest" ] || [ -L "$dest" ]; } && [ "$FORCE" != true ]; then
     echo "==> $dest already exists, leaving it alone (use --force to replace it with a symlink)"
   else
     ln -sfn "$src" "$dest"
