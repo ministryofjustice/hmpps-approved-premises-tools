@@ -60,7 +60,8 @@ while IFS= read -r repo || [ -n "$repo" ]; do
   [ -z "$repo" ] && continue
 
   target="$WORKSPACE_DIR/$repo"
-  if [ -d "$target/.git" ]; then
+  # .git is a file rather than a directory for worktrees and --separate-git-dir clones
+  if [ -e "$target/.git" ]; then
     echo "  ✓ $repo (already cloned)"
     continue
   fi
