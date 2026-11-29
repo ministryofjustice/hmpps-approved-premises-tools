@@ -76,11 +76,9 @@ If you'd rather define the answers as part of the command, use the `ap-tools ser
 ap-tools server stop --clear-databases
 ```
 
-To clone all CAS repositories into one workspace and set it up for GitHub Copilot (or other AI agents), see [copilot-workspace](copilot-workspace/README.md)
+## Workspace Setup
 
-```bash
-ap-tools workspace setup
-```
+To clone all CAS repositories into a single workspace folder, with a shared `AGENTS.md` for AI coding agents such as GitHub Copilot, see [workspace-setup](workspace-setup/README.md)
 
 ## Accessing the User Interface
 

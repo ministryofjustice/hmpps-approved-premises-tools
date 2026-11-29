@@ -1,46 +1,57 @@
 #!/usr/bin/env bash
 #
-# Sets up a multi-repository CAS workspace for AI coding agents (e.g. GitHub Copilot):
-#  * clones any missing repositories listed in repos.txt as siblings of ap-tools
-#  * symlinks AGENTS.md into the workspace root so it stays in sync with ap-tools
+# Sets up a CAS workspace folder (not itself a git repository):
+#  * clones any missing repositories listed in repos.txt into it
+#  * symlinks AGENTS.md into it, pointing at this copy of ap-tools, so pulling
+#    ap-tools picks up the latest shared agent instructions
 #
-# Usage: ap-tools workspace setup [--ssh] [--force] [--dir <workspace-dir>]
+# Usage: workspace-setup/setup.sh <workspace-dir> [--ssh] [--force]
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-AP_TOOLS_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-WORKSPACE_DIR="$(cd "$AP_TOOLS_ROOT/.." && pwd)"
 GITHUB_ORG="ministryofjustice"
+WORKSPACE_DIR=""
 USE_SSH=false
 FORCE=false
 
 usage() {
-  echo "Usage: ap-tools workspace setup [options]"
+  echo "Usage: $0 <workspace-dir> [options]"
   echo ""
-  echo "Clones all CAS repositories into a single workspace directory and links AGENTS.md"
-  echo "into its root so Copilot (and other agents) can work across all of them."
+  echo "Clones all CAS repositories into <workspace-dir> and symlinks AGENTS.md into it."
   echo ""
   echo "Options:"
-  echo "  --dir <path>  Workspace directory (default: parent of ap-tools, $WORKSPACE_DIR)"
-  echo "  --ssh         Clone using SSH instead of HTTPS"
-  echo "  --force       Replace an existing AGENTS.md in the workspace with the symlink"
-  echo "  --help        Show this help"
+  echo "  --ssh     Clone using SSH instead of HTTPS"
+  echo "  --force   Replace an existing AGENTS.md in the workspace with the symlink"
+  echo "  --help    Show this help"
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dir) WORKSPACE_DIR="$2"; shift 2 ;;
     --ssh) USE_SSH=true; shift ;;
     --force) FORCE=true; shift ;;
     --help|-h) usage; exit 0 ;;
-    *) echo "Unknown option $1"; usage; exit 1 ;;
+    -*) echo "Unknown option $1"; usage; exit 1 ;;
+    *)
+      if [ -n "$WORKSPACE_DIR" ]; then
+        echo "Only one workspace directory can be given"; usage; exit 1
+      fi
+      WORKSPACE_DIR="$1"; shift ;;
   esac
 done
+
+if [ -z "$WORKSPACE_DIR" ]; then
+  usage
+  exit 1
+fi
 
 mkdir -p "$WORKSPACE_DIR"
 WORKSPACE_DIR="$(cd "$WORKSPACE_DIR" && pwd)"
 echo "==> Workspace: $WORKSPACE_DIR"
+
+if git -C "$WORKSPACE_DIR" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+  echo "Warning: $WORKSPACE_DIR is inside a git repository. The workspace should be a plain folder."
+fi
 
 failures=()
 
@@ -84,15 +95,7 @@ else
 fi
 
 echo ""
-echo "Suggested environment variables for ap-tools (add to ~/.zshrc if not already set):"
-echo "  export AP_TOOLS_DIR=$WORKSPACE_DIR/hmpps-approved-premises-tools"
-echo "  export LOCAL_CAS_API_PATH=$WORKSPACE_DIR/hmpps-approved-premises-api"
-echo "  export LOCAL_CAS1_UI_PATH=$WORKSPACE_DIR/hmpps-approved-premises-ui"
-echo "  export LOCAL_CAS2_UI_PATH=$WORKSPACE_DIR/hmpps-community-accommodation-tier-2-ui"
-echo "  export LOCAL_CAS2V2_UI_PATH=$WORKSPACE_DIR/hmpps-community-accommodation-tier-2-bail-ui"
-echo "  export LOCAL_CAS3_UI_PATH=$WORKSPACE_DIR/hmpps-temporary-accommodation-ui"
-echo ""
-echo "Start Copilot from the workspace root to work across all repositories:"
+echo "Start your AI agent (e.g. Copilot CLI) from the workspace folder to work across all repositories:"
 echo "  cd $WORKSPACE_DIR && copilot"
 
 if [ ${#failures[@]} -gt 0 ]; then

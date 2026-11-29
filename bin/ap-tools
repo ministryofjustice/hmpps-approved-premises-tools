@@ -41,14 +41,6 @@ fi
 
 if [ "$command" = "server" ]; then
   "$(dirname "$0")/server" "$@"
-elif [ "$command" = "workspace" ]; then
-  subcommand=$1 ; shift || true
-  if [ "$subcommand" = "setup" ]; then
-    "$(dirname "$0")/../copilot-workspace/setup.sh" "$@"
-  else
-    echo "Usage: ap-tools workspace setup [--dir <path>] [--ssh] [--force]"
-    exit 1
-  fi
 elif [ "$command" = "--help" ]; then
   echo "Usage: ap-tools <command>"
   echo "Commands:"
@@ -56,7 +48,6 @@ elif [ "$command" = "--help" ]; then
   echo "  stop"
   echo "  server start"
   echo "  server stop"
-  echo "  workspace setup   Clone all CAS repositories and link AGENTS.md for Copilot"
   echo "Options:"
   echo "  --local-ui"
   echo "  --local-api"
