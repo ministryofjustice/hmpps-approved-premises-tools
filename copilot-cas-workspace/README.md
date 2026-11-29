@@ -18,10 +18,11 @@ This creates a plain folder (not a git repository) like:
 ```
 ~/dev/cas/
 ├── .github/
-│   └── copilot-instructions.md -> <path-to-ap-tools>/copilot-cas-workspace/AGENTS.md
-├── AGENTS.md -> <path-to-ap-tools>/copilot-cas-workspace/AGENTS.md
-├── update-repos.sh -> <path-to-ap-tools>/copilot-cas-workspace/update-repos.sh
+│   └── copilot-instructions.md -> ../hmpps-approved-premises-tools/copilot-cas-workspace/AGENTS.md
+├── AGENTS.md -> hmpps-approved-premises-tools/copilot-cas-workspace/AGENTS.md
+├── update-repos.sh -> hmpps-approved-premises-tools/copilot-cas-workspace/update-repos.sh
 ├── hmpps-approved-premises-api/
+├── hmpps-approved-premises-tools/
 ├── hmpps-approved-premises-ui/
 └── ...
 ```
@@ -31,9 +32,9 @@ Options:
 * `--ssh` – clone using SSH instead of HTTPS
 * `--force` – replace existing files at those paths in the workspace with symlinks
 
-Existing clones are left untouched, so it is safe to point the script at a folder you already use. Re-run it at any time to pick up repositories newly added to `repos.txt`, or to fix the symlinks if you move ap-tools.
+Existing clones are left untouched, so it is safe to point the script at a folder you already use. Re-run it at any time to pick up repositories newly added to `repos.txt`.
 
-The workspace includes ap-tools itself, and the symlinks point at whichever copy of ap-tools you ran `setup.sh` from. To keep a single copy, either run the script from an ap-tools clone that is already in the workspace, or re-run it from the workspace's copy with `--force` (the script reminds you if needed).
+The workspace gets its own clone of ap-tools, separate from the copy you ran `setup.sh` from, and the symlinks point (relatively) into that clone. The workspace is self-contained, so you can delete the original copy or move the workspace folder.
 
 To work across all repositories with Copilot CLI, start it from the workspace folder:
 
@@ -74,4 +75,4 @@ Repositories with a rebase or merge in progress, or with local commits on `main`
 
 ## Updating the instructions and scripts
 
-`AGENTS.md` and `update-repos.sh` are mastered in this repository. Because the workspace copies (including `.github/copilot-instructions.md`) are symlinks, pulling ap-tools (`ap-tools start` does this automatically on `main` when `AP_TOOLS_DIR` is set) picks up the latest version. To suggest changes, edit the files here and raise a PR as normal.
+`AGENTS.md` and `update-repos.sh` are mastered in this repository. Because the workspace copies (including `.github/copilot-instructions.md`) are symlinks into the workspace's ap-tools clone, updating that clone – for example with `update-repos.sh` – picks up the latest versions. To suggest changes, edit the files here and raise a PR as normal.
