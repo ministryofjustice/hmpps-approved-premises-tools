@@ -2,8 +2,8 @@
 #
 # Sets up a CAS workspace folder (not itself a git repository):
 #  * clones any missing repositories listed in repos.txt into it
-#  * symlinks AGENTS.md into it, pointing at this copy of ap-tools, so pulling
-#    ap-tools picks up the latest shared agent instructions
+#  * symlinks AGENTS.md and update-repos.sh into it, pointing at this copy of
+#    ap-tools, so pulling ap-tools picks up the latest versions
 #
 # Usage: workspace-setup/setup.sh <workspace-dir> [--ssh] [--force]
 
@@ -18,11 +18,11 @@ FORCE=false
 usage() {
   echo "Usage: $0 <workspace-dir> [options]"
   echo ""
-  echo "Clones all CAS repositories into <workspace-dir> and symlinks AGENTS.md into it."
+  echo "Clones all CAS repositories into <workspace-dir> and symlinks AGENTS.md and update-repos.sh into it."
   echo ""
   echo "Options:"
   echo "  --ssh     Clone using SSH instead of HTTPS"
-  echo "  --force   Replace an existing AGENTS.md in the workspace with the symlink"
+  echo "  --force   Replace existing AGENTS.md / update-repos.sh files in the workspace with symlinks"
   echo "  --help    Show this help"
 }
 
@@ -83,20 +83,29 @@ while IFS= read -r repo || [ -n "$repo" ]; do
   fi
 done < "$SCRIPT_DIR/repos.txt"
 
-agents_src="$SCRIPT_DIR/AGENTS.md"
-agents_dest="$WORKSPACE_DIR/AGENTS.md"
-if [ -L "$agents_dest" ] && [ "$(readlink "$agents_dest")" = "$agents_src" ]; then
-  echo "==> AGENTS.md already linked"
-elif [ -e "$agents_dest" ] && [ "$FORCE" != true ]; then
-  echo "==> $agents_dest already exists, leaving it alone (use --force to replace it with a symlink)"
-else
-  ln -sfn "$agents_src" "$agents_dest"
-  echo "==> Linked $agents_dest -> $agents_src"
-fi
+link_into_workspace() {
+  local name="$1"
+  local src="$SCRIPT_DIR/$name"
+  local dest="$WORKSPACE_DIR/$name"
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+    echo "==> $name already linked"
+  elif [ -e "$dest" ] && [ "$FORCE" != true ]; then
+    echo "==> $dest already exists, leaving it alone (use --force to replace it with a symlink)"
+  else
+    ln -sfn "$src" "$dest"
+    echo "==> Linked $dest -> $src"
+  fi
+}
+
+link_into_workspace AGENTS.md
+link_into_workspace update-repos.sh
 
 echo ""
 echo "Start your AI agent (e.g. Copilot CLI) from the workspace folder to work across all repositories:"
 echo "  cd $WORKSPACE_DIR && copilot"
+echo ""
+echo "To stash local changes and switch every repository back to an up-to-date main:"
+echo "  $WORKSPACE_DIR/update-repos.sh"
 
 if [ ${#failures[@]} -gt 0 ]; then
   echo ""
