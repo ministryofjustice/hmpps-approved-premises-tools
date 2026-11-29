@@ -30,7 +30,10 @@ fi
 # Deliberately not resolving symlinks: when run via the workspace symlink,
 # the workspace is the folder containing the link.
 WORKSPACE_DIR="${1:-$(dirname "$0")}"
-WORKSPACE_DIR="$(cd "$WORKSPACE_DIR" && pwd)"
+if ! WORKSPACE_DIR="$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd)" || [ -z "$WORKSPACE_DIR" ]; then
+  echo "Workspace folder '${1:-$(dirname "$0")}' does not exist or cannot be entered"
+  exit 1
+fi
 
 if [ -z "${1:-}" ] && [ -f "$WORKSPACE_DIR/setup.sh" ] && [ -f "$WORKSPACE_DIR/repos.txt" ]; then
   echo "This looks like the ap-tools copilot-cas-workspace folder, not a workspace."
