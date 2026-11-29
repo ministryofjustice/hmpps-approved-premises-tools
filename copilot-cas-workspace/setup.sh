@@ -2,8 +2,7 @@
 #
 # Sets up a CAS workspace folder (not itself a git repository):
 #  * clones any missing repositories listed in repos.txt into it
-#  * symlinks AGENTS.md (also as .github/copilot-instructions.md for Copilot in
-#    JetBrains IDEs) and update-repos.sh into it, pointing at the copy of ap-tools
+#  * symlinks .github/copilot-instructions.md and update-repos.sh into it, pointing at the copy of ap-tools
 #    this script is run from, so pulling that copy picks up the latest versions
 #
 # Usage: copilot-cas-workspace/setup.sh <workspace-dir> [--ssh] [--force]
@@ -19,7 +18,7 @@ FORCE=false
 usage() {
   echo "Usage: $0 <workspace-dir> [options]"
   echo ""
-  echo "Clones all CAS repositories into <workspace-dir> and symlinks AGENTS.md,"
+  echo "Clones all CAS repositories into <workspace-dir> and symlinks"
   echo ".github/copilot-instructions.md and update-repos.sh into it."
   echo ""
   echo "Options:"
@@ -102,13 +101,11 @@ link_into_workspace() {
   fi
 }
 
-link_into_workspace AGENTS.md
-# Copilot Chat in JetBrains IDEs reads .github/copilot-instructions.md rather than AGENTS.md
-link_into_workspace AGENTS.md .github/copilot-instructions.md
+link_into_workspace copilot-instructions.md .github/copilot-instructions.md
 link_into_workspace update-repos.sh
 
 echo ""
-echo "Start Copilot CLI (or another agent) from the workspace folder to work across all repositories:"
+echo "Start Copilot CLI from the workspace folder to work across all repositories:"
 echo "  cd $WORKSPACE_DIR && copilot"
 echo ""
 echo "To use Copilot Chat in IntelliJ, use File > Open and select $WORKSPACE_DIR."

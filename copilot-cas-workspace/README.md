@@ -2,9 +2,9 @@
 
 The CAS services are split across several repositories (the API, four CAS UIs, the SAS API and UI, and ap-tools itself). This folder provides a quick way to clone them all into a single workspace folder, which is handy for day-to-day development and for AI coding agents (such as GitHub Copilot) that work best when they can see every repository at once.
 
-* [AGENTS.md](AGENTS.md) – shared instructions for AI agents: repository map, how the UIs call the API, and conventions. Most agents (Copilot, Codex, Cursor and others) read `AGENTS.md` from the folder they are started in.
+* [copilot-instructions.md](copilot-instructions.md) – shared Copilot instructions: repository map, how the UIs call the API, and conventions. It is linked into the workspace as `.github/copilot-instructions.md`, which Copilot Chat in IntelliJ and VS Code, and Copilot CLI, all read.
 * [repos.txt](repos.txt) – the repositories that make up the workspace
-* [setup.sh](setup.sh) – clones any missing repositories into the workspace folder and symlinks `AGENTS.md` (also as `.github/copilot-instructions.md`, for Copilot Chat in IntelliJ) and `update-repos.sh` into it
+* [setup.sh](setup.sh) – clones any missing repositories into the workspace folder and symlinks `.github/copilot-instructions.md` and `update-repos.sh` into it
 * [update-repos.sh](update-repos.sh) – stashes local changes in every repository in the workspace and switches each back to an up-to-date `main`
 
 ## Usage
@@ -18,8 +18,7 @@ This creates a plain folder (not a git repository) like:
 ```
 ~/dev/cas/
 ├── .github/
-│   └── copilot-instructions.md -> <path-to-ap-tools>/copilot-cas-workspace/AGENTS.md
-├── AGENTS.md -> <path-to-ap-tools>/copilot-cas-workspace/AGENTS.md
+│   └── copilot-instructions.md -> <path-to-ap-tools>/copilot-cas-workspace/copilot-instructions.md
 ├── update-repos.sh -> <path-to-ap-tools>/copilot-cas-workspace/update-repos.sh
 ├── hmpps-approved-premises-api/
 ├── hmpps-approved-premises-tools/
@@ -53,11 +52,11 @@ Open the whole workspace as a single IntelliJ project so you can browse and edit
 
 ### Copilot Chat in IntelliJ
 
-Copilot Chat in JetBrains IDEs does not read `AGENTS.md`. It reads the project's `.github/copilot-instructions.md` (see [GitHub's custom instructions support table](https://docs.github.com/en/copilot/reference/custom-instructions-support)), so `setup.sh` links that path in the workspace to the same shared `AGENTS.md`. With the workspace open as your project, Copilot Chat picks up the shared instructions and can work across all repositories.
+Copilot Chat in JetBrains IDEs reads the project's `.github/copilot-instructions.md` (see [GitHub's custom instructions support table](https://docs.github.com/en/copilot/reference/custom-instructions-support)), which `setup.sh` links to the shared instructions. With the workspace open as your project, Copilot Chat picks up the shared instructions and can work across all repositories.
 
 To check the instructions are being used, expand the **References** list on a Copilot Chat response: `.github/copilot-instructions.md` should be listed. You can also see and manage them under **Settings > Tools > GitHub Copilot > Customizations**.
 
-Copilot CLI also works well from IntelliJ's built-in terminal (it opens in the workspace folder) – run `copilot`. It reads both files but ignores the duplicate.
+Copilot CLI also works well from IntelliJ's built-in terminal (it opens in the workspace folder) – run `copilot`.
 
 ## Updating all repositories
 
@@ -75,4 +74,4 @@ Repositories with a rebase or merge in progress, or with local commits on `main`
 
 ## Updating the instructions and scripts
 
-`AGENTS.md` and `update-repos.sh` are mastered in this repository. Because the workspace copies (including `.github/copilot-instructions.md`) are symlinks, pulling the ap-tools copy you ran `setup.sh` from picks up the latest versions. To suggest changes, edit the files here and raise a PR as normal.
+`copilot-instructions.md` and `update-repos.sh` are mastered in this repository. Because the workspace copies are symlinks, pulling the ap-tools copy you ran `setup.sh` from picks up the latest versions. To suggest changes, edit the files here and raise a PR as normal.

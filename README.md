@@ -78,7 +78,7 @@ ap-tools server stop --clear-databases
 
 ## Copilot CAS Workspace
 
-To clone all CAS repositories into a single workspace folder, with a shared `AGENTS.md` for AI coding agents such as GitHub Copilot, see [copilot-cas-workspace](copilot-cas-workspace/README.md)
+To clone all CAS repositories into a single workspace folder, with shared GitHub Copilot instructions, see [copilot-cas-workspace](copilot-cas-workspace/README.md)
 
 ## Accessing the User Interface
 
