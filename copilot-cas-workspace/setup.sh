@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Sets up a CAS workspace folder (not itself a git repository):
-#  * clones any missing repositories listed in repos.txt into it
+#  * clones repositories selected in ../repositories.csv into it
 #  * symlinks .github/copilot-instructions.md and update-repos.sh into it, pointing at the copy of ap-tools
 #    this script is run from, so pulling that copy picks up the latest versions
 #
@@ -46,6 +46,9 @@ if [ -z "$WORKSPACE_DIR" ]; then
   exit 1
 fi
 
+. "$SCRIPT_DIR/../bin/utils/repositories.sh"
+repositories="$(repositories_where include_in_copilot_workspace true)"
+
 mkdir -p "$WORKSPACE_DIR"
 WORKSPACE_DIR="$(cd "$WORKSPACE_DIR" && pwd)"
 echo "==> Workspace: $WORKSPACE_DIR"
@@ -57,7 +60,6 @@ fi
 failures=()
 
 while IFS= read -r repo || [ -n "$repo" ]; do
-  repo="$(echo "$repo" | sed 's/#.*//' | xargs)"
   [ -z "$repo" ] && continue
 
   target="$WORKSPACE_DIR/$repo"
@@ -83,7 +85,7 @@ while IFS= read -r repo || [ -n "$repo" ]; do
     echo "  ✗ $repo (clone failed)"
     failures+=("$repo")
   fi
-done < "$SCRIPT_DIR/repos.txt"
+done <<< "$repositories"
 
 link_into_workspace() {
   local name="$1"
