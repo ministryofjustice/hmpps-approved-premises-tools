@@ -41,5 +41,4 @@ The table below is generated from [repositories.csv](repositories.csv). Edit the
 | [hmpps-approved-premises-manage-a-resident-api](https://github.com/ministryofjustice/hmpps-approved-premises-manage-a-resident-api) | No | N/A | N/A | N/A |
 | [hmpps-approved-premises-manage-a-resident-ui](https://github.com/ministryofjustice/hmpps-approved-premises-manage-a-resident-ui) | No | N/A | N/A | N/A |
 | [hmpps-accommodation-data-domain-api](https://github.com/ministryofjustice/hmpps-accommodation-data-domain-api) | No | N/A | N/A | N/A |
-| [test](https://github.com/ministryofjustice/test) | No | N/A | N/A | N/A |
 <!-- END GENERATED REPOSITORY TABLE -->
