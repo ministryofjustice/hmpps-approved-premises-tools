@@ -76,6 +76,10 @@ If you'd rather define the answers as part of the command, use the `ap-tools ser
 ap-tools server stop --clear-databases
 ```
 
+## Copilot CAS Workspace
+
+To clone all CAS repositories into a single workspace folder, with shared GitHub Copilot instructions, see [copilot-cas-workspace](copilot-cas-workspace/README.md)
+
 ## Accessing the User Interface
 
 Once ap-tools has started and the [tilt console](http://localhost:10350) is all green, you can access the user interface on http://localhost:3000
