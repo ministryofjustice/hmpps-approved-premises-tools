@@ -1,0 +1,128 @@
+name: Repository compliance summary
+
+on:
+  schedule:
+    - cron: "0 08 * * *" # Every Day at 08:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-compliance-summary:
+    name: Report non-compliant repositories
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build report of non-compliant repositories
+        id: compliance
+        shell: python
+        env:
+          OWNER: ministryofjustice
+          SLACK_CHANNEL: ${{ vars.SECURITY_ALERTS_SLACK_CHANNEL_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          import csv, json, os, urllib.error, urllib.request
+
+          owner = os.environ["OWNER"]
+          run_url = os.environ["RUN_URL"]
+          standards_url = "https://github-community.service.justice.gov.uk/repository-standards"
+
+          with open("repositories.csv", newline="") as f:
+              repositories = [row["name"] for row in csv.DictReader(f)
+                              if row["archived"].strip().lower() != "true"]
+
+
+          def is_true(value):
+              return str(value).strip().lower() == "true"
+
+
+          def get_status(repo):
+              request = urllib.request.Request(f"{standards_url}/api/{repo}/status",
+                                               headers={"Accept": "application/json"})
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+
+          non_compliant = {}
+          for repo in repositories:
+              try:
+                  status = get_status(repo)
+              except (urllib.error.URLError, TimeoutError, ValueError) as e:
+                  non_compliant[repo] = [f"unable to retrieve compliance status ({e})"]
+                  continue
+              if not is_true(status.get("compliant")):
+                  failing = sorted(rule for rule, value in status.get("rules", {}).items() if not is_true(value))
+                  non_compliant[repo] = failing or ["not compliant"]
+
+          print(f"Checked {len(repositories)} repositories, {len(non_compliant)} non-compliant")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"non_compliant_count={len(non_compliant)}\n")
+
+          if not non_compliant:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write(f":white_check_mark: All {len(repositories)} repositories are compliant.\n")
+              raise SystemExit(0)
+
+          headline = f"{len(non_compliant)} of {len(repositories)} repositories are not compliant"
+          prelude = ("Good Morning! A summary of non-compliant accommodation repositories is shown below. "
+                     "Please action/resolve as appropriate")
+
+
+          def details_url(repo):
+              return f"https://github-community.cloud-platform.service.justice.gov.uk/repository-standards/technical-standard/repositories/{repo}"
+
+
+          repos_md_url = "https://github.com/ministryofjustice/hmpps-approved-premises-tools/blob/main/REPOS.md"
+          footer = f"For a summary of all repositories and compliance, see {repos_md_url}"
+
+
+          # Markdown report for the job log and job summary
+          report = ["# Repository compliance", "", prelude, "", headline, ""]
+          for repo, failing in non_compliant.items():
+              report += [f"## [{repo}]({details_url(repo)})", ""]
+              report += [f"- {rule}" for rule in failing] + [""]
+          report += [footer]
+          report = "\n".join(report)
+          print(report)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(report + "\n")
+
+
+          def esc(text):
+              return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+          blocks = [
+              {"type": "header", "text": {"type": "plain_text", "text": ":rotating_light: Repository compliance", "emoji": True}},
+              {"type": "section", "text": {"type": "mrkdwn", "text": prelude}},
+              {"type": "section", "text": {"type": "mrkdwn", "text": f"*{headline}*"}},
+              {"type": "divider"},
+          ]
+          for repo, failing in non_compliant.items():
+              lines = [f"*<{details_url(repo)}|{repo}>* (<https://github.com/{owner}/{repo}|repo>)"]
+              lines += [f"• {esc(rule)}" for rule in failing]
+              blocks.append({"type": "section", "text": {"type": "mrkdwn", "text": "\n".join(lines)[:3000]}})
+          blocks.append({"type": "divider"})
+          blocks.append({"type": "section", "text": {"type": "mrkdwn", "text": footer}})
+          blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": f"<{run_url}|View workflow run>"}]})
+
+          payload = json.dumps({"channel": os.environ["SLACK_CHANNEL"], "text": f"{prelude}\n{headline}", "blocks": blocks, "unfurl_links": False, "unfurl_media": False})
+          print("Slack payload:")
+          print(json.dumps(json.loads(payload), indent=2))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"payload<<EOF_PAYLOAD\n{payload}\nEOF_PAYLOAD\n")
+
+      - name: Post summary to Slack
+        if: steps.compliance.outputs.non_compliant_count != '0'
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          method: chat.postMessage
+          errors: true
+          token: ${{ secrets.HMPPS_SRE_SLACK_BOT_TOKEN }}
+          payload: ${{ steps.compliance.outputs.payload }}

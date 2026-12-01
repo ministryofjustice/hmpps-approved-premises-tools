@@ -73,8 +73,10 @@ table="$(awk -F, '
     if (archived == "true") {
       print "| " repo " | " public " | N/A | N/A | N/A |"
     } else {
-      print "| " repo " | " public \
-        " | [![MOJ Repository Compliance Badge](" badge name "/badge)](" standard name ")" \
+      compliant = (public == "Yes") \
+        ? "[![MOJ Repository Compliance Badge](" badge name "/badge)](" standard name ")" \
+        : "check compliance details"
+      print "| " repo " | " public " | " compliant \
         " | [compliance details](" details name ")" \
         " | [component details](" component name ") |"
     }
