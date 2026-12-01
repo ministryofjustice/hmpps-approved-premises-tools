@@ -35,7 +35,7 @@ if ! WORKSPACE_DIR="$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd)" || [ -z "$WORKSPA
   exit 1
 fi
 
-if [ -z "${1:-}" ] && [ -f "$WORKSPACE_DIR/setup.sh" ] && [ -f "$WORKSPACE_DIR/repos.txt" ]; then
+if [ -z "${1:-}" ] && [ -f "$WORKSPACE_DIR/setup.sh" ] && [ -f "$WORKSPACE_DIR/../repositories.csv" ]; then
   echo "This looks like the ap-tools copilot-cas-workspace folder, not a workspace."
   echo "Run the symlinked copy in your workspace, or pass the workspace folder as an argument."
   exit 1

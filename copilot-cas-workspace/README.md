@@ -3,11 +3,13 @@
 The CAS services are split across several repositories (the API, four CAS UIs, the SAS API and UI, and ap-tools itself). This folder provides a quick way to clone them all into a single workspace folder, which is handy for day-to-day development and for AI coding agents (such as GitHub Copilot) that work best when they can see every repository at once.
 
 * [copilot-instructions.md](copilot-instructions.md) – shared Copilot instructions: repository map, how the UIs call the API, and conventions. It is linked into the workspace as `.github/copilot-instructions.md`, which Copilot Chat in IntelliJ and VS Code, and Copilot CLI, all read.
-* [repos.txt](repos.txt) – the repositories that make up the workspace
+* [repositories.csv](../repositories.csv) – the shared repository inventory; rows with `include_in_copilot_workspace` set to `true` make up the workspace
 * [setup.sh](setup.sh) – clones any missing repositories into the workspace folder and symlinks `.github/copilot-instructions.md` and `update-repos.sh` into it
 * [update-repos.sh](update-repos.sh) – stashes local changes in every repository in the workspace and switches each back to an up-to-date `main`
 
 ## Usage
+
+Setup requires Git and `awk` (preinstalled on macOS and Linux).
 
 ```bash
 ./copilot-cas-workspace/setup.sh ~/dev/copilot-cas-workspace
@@ -31,7 +33,7 @@ Options:
 * `--ssh` – clone using SSH instead of HTTPS
 * `--force` – replace existing files at those paths in the workspace with symlinks
 
-Existing clones are left untouched, so it is safe to point the script at a folder you already use. Re-run it at any time to pick up repositories newly added to `repos.txt`.
+Existing clones are left untouched, so it is safe to point the script at a folder you already use. Re-run it to pick up repositories marked `include_in_copilot_workspace=true` in `repositories.csv`. Removing that flag does not delete existing clones; `update-repos.sh` still operates on every Git repository present in the workspace.
 
 `<path-to-ap-tools>` is the ap-tools copy you ran `setup.sh` from. The workspace also gets its own, separate clone of ap-tools to work on alongside the other repositories. Re-run the script with `--force` if you move or delete the original copy.
 
