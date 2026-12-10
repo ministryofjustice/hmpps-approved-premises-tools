@@ -1,0 +1,11 @@
+{
+  "priority": 100,
+  "request": {
+    "method": "GET",
+    "urlPattern": "/cell-sharing-risk-assessment-proxy/.*"
+  },
+  "response": {
+    "proxyBaseUrl": "https://cell-sharing-risk-assessment-api-dev.hmpps.service.justice.gov.uk",
+    "proxyUrlPrefixToRemove": "/cell-sharing-risk-assessment-proxy"
+  }
+}
