@@ -4,7 +4,7 @@ The CAS services are split across several repositories (the API, four CAS UIs, t
 
 * [copilot-instructions.md](copilot-instructions.md) – shared Copilot instructions: repository map, how the UIs call the API, and conventions. It is linked into the workspace as `.github/copilot-instructions.md`, which Copilot Chat in IntelliJ and VS Code, and Copilot CLI, all read.
 * [repositories.csv](../repositories.csv) – the shared repository inventory; rows with `include_in_copilot_workspace` set to `true` make up the workspace
-* [setup.sh](setup.sh) – clones any missing repositories into the workspace folder and symlinks `.github/copilot-instructions.md` and `update-repos.sh` into it
+* [setup.sh](setup.sh) – clones any missing repositories into the workspace folder, symlinks `.github/copilot-instructions.md` and `update-repos.sh` into it, and installs `/sync-skills`
 * [update-repos.sh](update-repos.sh) – stashes local changes in every repository in the workspace and switches each back to an up-to-date `main`
 
 ## Usage
@@ -20,7 +20,10 @@ This creates a plain folder (not a git repository) like:
 ```
 ~/dev/copilot-cas-workspace/
 ├── .github/
-│   └── copilot-instructions.md -> <path-to-ap-tools>/copilot-cas-workspace/copilot-instructions.md
+│   ├── copilot-instructions.md -> <path-to-ap-tools>/copilot-cas-workspace/copilot-instructions.md
+│   └── skills/
+│       └── sync-skills/
+│           └── SKILL.md
 ├── update-repos.sh -> <path-to-ap-tools>/copilot-cas-workspace/update-repos.sh
 ├── hmpps-approved-premises-api/
 ├── hmpps-approved-premises-tools/
@@ -36,6 +39,19 @@ Options:
 Existing clones are left untouched, so it is safe to point the script at a folder you already use. Re-run it to pick up repositories marked `include_in_copilot_workspace=true` in `repositories.csv`. Removing that flag does not delete existing clones; `update-repos.sh` still operates on every Git repository present in the workspace.
 
 `<path-to-ap-tools>` is the ap-tools copy you ran `setup.sh` from. The workspace also gets its own, separate clone of ap-tools to work on alongside the other repositories. Re-run the script with `--force` if you move or delete the original copy.
+
+### Copilot skills
+
+Setup installs `/sync-skills` in the workspace. Rerun setup and start a fresh
+Copilot session to use it in an existing workspace. See [Shared Copilot skills](../README.md#shared-copilot-skills)
+for how to add or update skills in each UI.
+
+If the workspace's `/sync-skills` copy differs, setup leaves it alone. Review
+the difference before using `--force` to replace it; this can also replace other
+files at the setup paths.
+
+If an earlier setup added `form-change` to the workspace, remove that copy once
+the skill is in the UI repos to avoid duplicates. Leave other skills alone.
 
 To work across all repositories with Copilot CLI, start it from the workspace folder:
 

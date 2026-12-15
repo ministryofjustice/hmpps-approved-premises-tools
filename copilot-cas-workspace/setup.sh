@@ -4,6 +4,7 @@
 #  * clones repositories selected in ../repositories.csv into it
 #  * symlinks .github/copilot-instructions.md and update-repos.sh into it, pointing at the copy of ap-tools
 #    this script is run from, so pulling that copy picks up the latest versions
+#  * installs the sync-skills Copilot skill in the workspace
 #
 # Usage: copilot-cas-workspace/setup.sh <workspace-dir> [--ssh] [--force]
 
@@ -20,6 +21,7 @@ usage() {
   echo ""
   echo "Clones all CAS repositories into <workspace-dir> and symlinks"
   echo ".github/copilot-instructions.md and update-repos.sh into it."
+  echo "Also installs the sync-skills Copilot skill in the workspace."
   echo ""
   echo "Options:"
   echo "  --ssh     Clone using SSH instead of HTTPS"
@@ -105,6 +107,29 @@ link_into_workspace() {
 
 link_into_workspace copilot-instructions.md .github/copilot-instructions.md
 link_into_workspace update-repos.sh
+
+skill_dir="$WORKSPACE_DIR/.github/skills/sync-skills"
+skill_file="$skill_dir/SKILL.md"
+skill_source="$SCRIPT_DIR/../.github/skills/sync-skills/SKILL.md"
+if [ -L "$WORKSPACE_DIR/.github" ] || [ -L "$WORKSPACE_DIR/.github/skills" ] || [ -L "$skill_dir" ] || [ -L "$skill_file" ]; then
+  echo "==> $skill_file has a symlink in its path, leaving it alone"
+  failures+=(".github/skills/sync-skills")
+elif [ -e "$skill_dir" ] && [ ! -d "$skill_dir" ]; then
+  echo "==> $skill_dir is not a directory, leaving it alone"
+  failures+=(".github/skills/sync-skills")
+elif [ -e "$skill_file" ] && [ ! -f "$skill_file" ]; then
+  echo "==> $skill_file is not a file, leaving it alone"
+  failures+=(".github/skills/sync-skills")
+elif [ -f "$skill_file" ] && cmp -s "$skill_source" "$skill_file"; then
+  echo "==> .github/skills/sync-skills already current"
+elif [ -e "$skill_file" ] && [ "$FORCE" != true ]; then
+  echo "==> $skill_file differs, leaving it alone (use --force to replace it)"
+  failures+=(".github/skills/sync-skills")
+else
+  mkdir -p "$skill_dir"
+  cp "$skill_source" "$skill_file"
+  echo "==> Installed .github/skills/sync-skills"
+fi
 
 echo ""
 echo "Start Copilot CLI from the workspace folder to work across all repositories:"
